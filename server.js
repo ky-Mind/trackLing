@@ -208,22 +208,6 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && (p === "/" || p === "/index.html")) return serveFile(res, "dashboard.html");
     if (req.method === "GET" && p.startsWith("/t/")) return serveFile(res, "track.html");
-    if (req.method === "GET" && p === "/game") {
-      fs.readFile(path.join(__dirname, "index.html"), (err, buf) => {
-        if (err) { res.writeHead(404); return res.end("Not found"); }
-        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
-        res.end(buf);
-      });
-      return;
-    }
-    if (req.method === "GET" && p === "/music.mp3") {
-      fs.readFile(path.join(__dirname, "music.mp3"), (err, buf) => {
-        if (err) { res.writeHead(404); return res.end("Not found"); }
-        res.writeHead(200, { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=3600" });
-        res.end(buf);
-      });
-      return;
-    }
 
     // buat request
     if (req.method === "POST" && p === "/api/requests") {

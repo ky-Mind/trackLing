@@ -5,8 +5,6 @@
 import dashboardHtml from "../public/dashboard.html";
 import loginHtml from "../public/login.html";
 import trackHtml from "../public/track.html";
-import gameHtml from "../public/index.html";
-import musicAsset from "../public/music.mp3";
 
 const enc = new TextEncoder();
 
@@ -160,12 +158,6 @@ export default {
 
       // ---- rute penerima (tanpa login) ----
       if (method === "GET" && p.startsWith("/t/")) return page(trackHtml);
-      if (method === "GET" && p === "/game") return page(gameHtml);
-      if (method === "GET" && p === "/music.mp3") {
-        return new Response(musicAsset, {
-          headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=3600" },
-        });
-      }
       const mInfo = p.match(/^\/api\/requests\/([a-f0-9]+)\/info$/);
       if (method === "GET" && mInfo) {
         const r = await DB.prepare(ROW_WITH_LAST("WHERE r.id=?")).bind(mInfo[1]).first();

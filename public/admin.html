@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin — LokasiBareng</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  :root{
+    --bg:#f4f6fb; --bg2:#ffffff; --panel:#ffffff; --fg:#141a2a; --muted:#64708c;
+    --line:#e3e8f2; --accent:#3a6ff0; --accent-weak:#eaf0ff;
+    --ok:#12a978; --warn:#e08a00; --danger:#e0435f; --r:10px;
+    --shadow:0 10px 30px rgba(30,45,90,.08); color-scheme:light;
+  }
+  @media(prefers-color-scheme:dark){:root{
+    --bg:#0e121d; --bg2:#141a29; --panel:#161d2e; --fg:#eef1f8; --muted:#97a2bd;
+    --line:#28314c; --accent:#5a8bff; --accent-weak:#1b2748;
+    --ok:#22c48d; --warn:#f0a93a; --danger:#ff5f78;
+    --shadow:0 14px 40px rgba(0,0,0,.45); color-scheme:dark;
+  }}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  a{color:var(--accent);text-decoration:none}
+  .bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:0 18px;height:58px;
+    background:var(--bg2);border-bottom:1px solid var(--line)}
+  .bar .logo{font-weight:800;display:flex;align-items:center;gap:9px;font-size:16px}
+  .bar .pin{width:28px;height:28px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:#fff}
+  .bar .tag{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--accent);
+    border:1px solid var(--accent-weak);background:var(--accent-weak);border-radius:999px;padding:3px 9px}
+  .bar .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg2);
+    color:var(--fg);border-radius:8px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--bg)}
+  .btn.sm{padding:5px 10px;font-size:12.5px}
+  .btn.danger{color:var(--danger);border-color:var(--danger)}
+  .btn.ghost{border-color:transparent}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 18px 70px}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+  .stat .n{font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .stat .l{color:var(--muted);font-size:12.5px;margin-top:2px}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}
+  .panel h2{font-size:14px;margin:0;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+  .panel .body{padding:14px 16px}
+
+  .setrow{display:flex;align-items:center;gap:14px;padding:4px 0}
+  .setrow .txt{flex:1}
+  .setrow .txt .t{font-weight:700}
+  .setrow .txt .d{color:var(--muted);font-size:12.5px}
+  .switch{position:relative;width:50px;height:28px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s;cursor:pointer}
+  .slider::before{content:"";position:absolute;height:22px;width:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .switch input:checked + .slider{background:var(--ok)}
+  .switch input:checked + .slider::before{transform:translateX(22px)}
+
+  .tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:var(--bg2);color:var(--muted);border-radius:999px;padding:8px 15px;font-weight:700;cursor:pointer}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .tablewrap{overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:var(--panel)}
+  tr:hover td{background:var(--bg)}
+  .u{display:flex;align-items:center;gap:9px}
+  .u img,.u .ini{width:28px;height:28px;border-radius:50%;flex:0 0 auto}
+  .u .ini{background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:11px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px}
+  .b-admin{background:var(--accent-weak);color:var(--accent)}
+  .b-ok{background:rgba(18,169,120,.15);color:var(--ok)}
+  .b-block{background:rgba(224,67,95,.15);color:var(--danger)}
+  .b-ev{background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+  .muted{color:var(--muted)}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+  .filter{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--fg)}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--fg);color:var(--bg);
+    padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1}
+  tr.clickrow{cursor:pointer}
+  .linkcell{color:var(--accent);font-weight:700}
+  /* modal peta */
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(6,10,20,.6);display:none;align-items:center;justify-content:center;padding:16px}
+  .modal.show{display:flex}
+  .sheet{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);width:min(760px,100%);max-height:92vh;
+    display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .sheet h3{margin:0;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:15px}
+  .sheet h3 .sp{flex:1}
+  .sheet .meta{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 4px}
+  .kv{font-size:12.5px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+  .kv b{color:var(--fg)}
+  #amap{height:min(52vh,460px);margin:12px 16px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+  .leaflet-container{background:var(--bg);font:inherit}
+  .nomap{margin:16px;padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+  @media(max-width:560px){ .bar .tag{display:none} }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div class="logo"><span class="pin"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-7-5.2-7-11a7 7 0 1 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>LokasiBareng</div>
+    <span class="tag">ADMIN</span>
+    <span class="spacer"></span>
+    <a class="btn sm" href="/"><svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg> Dashboard</a>
+    <button class="btn sm ghost" id="logoutBtn" title="Keluar"><svg class="icon" viewBox="0 0 24 24"><path d="M15 12H3m0 0 4-4m-4 4 4 4M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg></button>
+  </div>
+
+  <div class="wrap">
+    <div class="cards" id="cards"></div>
+
+    <div class="panel">
+      <h2><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1l-.3-2.5H9.5l-.3 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h4.9l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a7 7 0 0 0 .1-1z"/></svg> Setelan</h2>
+      <div class="body">
+        <div class="setrow">
+          <div class="txt">
+            <div class="t">Pendaftaran Google terbuka untuk umum</div>
+            <div class="d">Kalau dimatikan, hanya user yang sudah pernah masuk & admin yang bisa login. Email baru ditolak.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="signupsOpen"><span class="slider"></span></label>
+        </div>
+        <div class="setrow" id="orphanRow" hidden style="border-top:1px solid var(--line);margin-top:10px;padding-top:12px">
+          <div class="txt">
+            <div class="t">Link lama tanpa pemilik: <span id="orphanN">0</span></div>
+            <div class="d">Link dari sebelum sistem multi-user. Klaim ke akunmu supaya muncul di dashboard-mu.</div>
+          </div>
+          <button class="btn" id="claimBtn">Klaim ke akun saya</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-tab="users">Pengguna</button>
+      <button class="tab" data-tab="links">Link</button>
+      <button class="tab" data-tab="events">Aktivitas</button>
+    </div>
+
+    <div class="panel" id="tab-users">
+      <div class="tablewrap"><table id="usersTbl"><thead><tr>
+        <th>Pengguna</th><th>Login</th><th>Terakhir</th><th>Link</th><th>Status</th><th></th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="empty" id="usersEmpty" hidden>Belum ada pengguna.</div>
+    </div>
+
+    <div class="panel" id="tab-links" hidden>
+      <div class="tablewrap"><table id="linksTbl"><thead><tr>
+        <th>Label</th><th>Pemilik</th><th>Status</th><th>Titik</th><th>Dibuat</th><th></th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="empty" id="linksEmpty" hidden>Belum ada link.</div>
+    </div>
+
+    <div class="panel" id="tab-events" hidden>
+      <div class="body" style="padding-bottom:0">
+        <div class="filter">
+          <span class="muted">Filter:</span>
+          <select id="evType">
+            <option value="">Semua kejadian</option>
+            <option value="login">Login</option>
+            <option value="signup">Daftar baru</option>
+            <option value="create_link">Buat link</option>
+            <option value="open_link">Buka/klik link</option>
+            <option value="share_location">Berbagi lokasi</option>
+            <option value="stop_share">Berhenti berbagi</option>
+            <option value="delete_link">Hapus link</option>
+            <option value="admin_action">Aksi admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="tablewrap"><table id="eventsTbl"><thead><tr>
+        <th>Waktu</th><th>Kejadian</th><th>Email</th><th>Link</th><th>IP</th><th>Detail</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="empty" id="eventsEmpty" hidden>Belum ada aktivitas.</div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <!-- konfirmasi keluar -->
+  <div class="modal" id="confirm">
+    <div class="sheet" style="max-width:360px">
+      <h3>Keluar dari admin?<span class="sp"></span></h3>
+      <div style="padding:6px 16px 0;color:var(--muted);font-size:14px">Yakin mau keluar? Kamu harus login lagi untuk masuk.</div>
+      <div style="display:flex;gap:10px;padding:16px">
+        <button class="btn" id="cfNo" style="flex:1;justify-content:center">Batal</button>
+        <button class="btn danger" id="cfYes" style="flex:1;justify-content:center">Ya, keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- modal detail lokasi -->
+  <div class="modal" id="modal">
+    <div class="sheet">
+      <h3><span id="mTitle">Lokasi link</span><span class="sp"></span>
+        <button class="btn sm ghost" id="mClose">✕</button></h3>
+      <div class="meta" id="mMeta"></div>
+      <div id="amap"></div>
+      <div class="nomap" id="mNomap" hidden>Belum ada titik lokasi untuk link ini.</div>
+    </div>
+  </div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  let skew=0;
+  function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1900); }
+  function timeAgo(ts){ if(!ts) return "—"; const s=Math.max(0,(Date.now()+skew-ts)/1000);
+    if(s<60) return "baru saja"; if(s<3600) return Math.floor(s/60)+" mnt lalu";
+    if(s<86400) return Math.floor(s/3600)+" jam lalu"; const d=Math.floor(s/86400);
+    if(d<30) return d+" hr lalu"; return new Date(ts).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}); }
+  function dt(ts){ return ts? new Date(ts).toLocaleString("id-ID",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "—"; }
+  function avatar(u){ const nm=u.name||u.email||"?"; const ini=(nm.trim()[0]||"?").toUpperCase();
+    return u.picture? `<img src="${esc(u.picture)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ini',textContent:'${ini}'}))">`
+      : `<span class="ini">${ini}</span>`; }
+
+  const EV={login:"Login",signup:"Daftar baru",create_link:"Buat link",open_link:"Buka link",
+    share_location:"Berbagi lokasi",stop_share:"Stop berbagi",delete_link:"Hapus link",admin_action:"Aksi admin"};
+
+  // ---- summary ----
+  function loadSummary(){
+    fetch("/api/admin/summary").then(r=>r.json()).then(d=>{
+      skew=(d.serverTime||Date.now())-Date.now();
+      const C=[["Pengguna",d.users],["Aktif 24 jam",d.activeToday],["Link dibuat",d.links],
+        ["Titik lokasi",d.points],["Kejadian",d.events],["Diblokir",d.blocked]];
+      $("#cards").innerHTML=C.map(([l,n])=>`<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+      const orph=d.orphans||0; $("#orphanRow").hidden=orph<=0; $("#orphanN").textContent=orph;
+    });
+  }
+  $("#claimBtn").addEventListener("click",()=>{
+    fetch("/api/admin/claim-orphans",{method:"POST"}).then(r=>r.json()).then(d=>{
+      toast((d.claimed||0)+" link diklaim ke akunmu"); loadSummary();
+    });
+  });
+
+  // ---- settings ----
+  function loadSettings(){
+    fetch("/api/admin/settings").then(r=>r.json()).then(d=>{ $("#signupsOpen").checked=!!d.signupsOpen; });
+  }
+  $("#signupsOpen").addEventListener("change",e=>{
+    const v=e.target.checked;
+    fetch("/api/admin/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({signupsOpen:v})})
+      .then(r=>r.json()).then(d=>{ $("#signupsOpen").checked=!!d.signupsOpen; toast(d.signupsOpen?"Pendaftaran dibuka":"Pendaftaran ditutup"); });
+  });
+
+  // ---- users ----
+  function loadUsers(){
+    fetch("/api/admin/users").then(r=>r.json()).then(d=>{
+      const rows=d.users||[]; const tb=$("#usersTbl tbody");
+      $("#usersEmpty").hidden=rows.length>0; $("#usersTbl").style.display=rows.length?"":"none";
+      tb.innerHTML=rows.map(u=>{
+        const st = u.admin? '<span class="badge b-admin">Admin</span>'
+          : u.blocked? '<span class="badge b-block">Diblokir</span>'
+          : '<span class="badge b-ok">Aktif</span>';
+        const act = u.admin? '' : u.blocked
+          ? `<button class="btn sm" data-unblock="${esc(u.email)}">Buka blokir</button>`
+          : `<button class="btn sm danger" data-block="${esc(u.email)}">Blokir</button>`;
+        return `<tr><td><div class="u">${avatar(u)}<div><div>${esc(u.name||u.email.split("@")[0])}</div>
+          <div class="muted" style="font-size:12px">${esc(u.email)}</div></div></div></td>
+          <td>${u.loginCount}×</td><td class="muted">${timeAgo(u.lastLoginAt)}</td>
+          <td>${u.links}</td><td>${st}</td><td style="text-align:right">${act}</td></tr>`;
+      }).join("");
+      tb.querySelectorAll("[data-block]").forEach(b=>b.onclick=()=>setBlock(b.dataset.block,true));
+      tb.querySelectorAll("[data-unblock]").forEach(b=>b.onclick=()=>setBlock(b.dataset.unblock,false));
+    });
+  }
+  function setBlock(email,blocked){
+    fetch("/api/admin/users/block",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,blocked})})
+      .then(r=>r.json().then(j=>({ok:r.ok,j}))).then(({ok,j})=>{
+        if(!ok) return toast(j.error||"Gagal");
+        toast(blocked?"User diblokir":"Blokir dibuka"); loadUsers(); loadSummary();
+      });
+  }
+
+  // ---- links ----
+  const STAT={waiting:["Menunggu","b-ev"],live:["Live","b-ok"],shared:["Terkirim","b-ok"],
+    done:["Selesai","b-ev"],expired:["Kedaluwarsa","b-ev"],inactive:["Nonaktif","b-ev"],revoked:["Dicabut","b-block"]};
+  function loadLinks(){
+    fetch("/api/admin/links").then(r=>r.json()).then(d=>{
+      const rows=d.links||[]; const tb=$("#linksTbl tbody");
+      $("#linksEmpty").hidden=rows.length>0; $("#linksTbl").style.display=rows.length?"":"none";
+      tb.innerHTML=rows.map(r=>{
+        const s=STAT[r.status]||[r.status,"b-ev"];
+        return `<tr class="clickrow" data-open="${esc(r.id)}"><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${esc(r.color||'#888')};margin-right:7px"></span><span class="linkcell">${esc(r.label||"—")}</span></td>
+          <td class="muted">${esc(r.ownerEmail||"—")}</td>
+          <td><span class="badge ${s[1]}">${s[0]}</span></td>
+          <td>${r.points}</td><td class="muted">${dt(r.createdAt)}</td>
+          <td style="text-align:right"><button class="btn sm danger" data-del="${esc(r.id)}">Hapus</button></td></tr>`;
+      }).join("");
+      tb.querySelectorAll("tr.clickrow").forEach(tr=>tr.addEventListener("click",e=>{
+        if(e.target.closest("[data-del]")) return;   // tombol hapus ditangani sendiri
+        openLink(tr.dataset.open);
+      }));
+      tb.querySelectorAll("[data-del]").forEach(b=>b.onclick=(e)=>{
+        e.stopPropagation();
+        if(b.dataset.c){ fetch("/api/admin/links/"+b.dataset.del,{method:"DELETE"}).then(()=>{ toast("Link dihapus"); loadLinks(); loadSummary(); }); }
+        else { b.dataset.c=1; b.textContent="Yakin?"; setTimeout(()=>{ if(b.dataset.c){ b.dataset.c=""; b.textContent="Hapus"; } },2500); }
+      });
+    });
+  }
+
+  // ---- detail lokasi 1 link (peta) ----
+  let amap=null, alayer=null;
+  function openLink(id){
+    fetch("/api/admin/links/"+id).then(r=>r.json()).then(d=>{
+      $("#mTitle").textContent = (d.label||"Link")+" · lokasi";
+      const s=STAT[d.status]||[d.status,"b-ev"];
+      const last=d.lastLocation;
+      $("#mMeta").innerHTML=[
+        `<span class="kv">Pemilik: <b>${esc(d.ownerEmail||"—")}</b></span>`,
+        `<span class="kv">Status: <b>${s[0]}</b></span>`,
+        `<span class="kv">Titik: <b>${d.points}</b></span>`,
+        `<span class="kv">Mode: <b>${d.mode==="once"?"Sekali":"Live"}</b></span>`,
+        last?`<span class="kv">Terakhir: <b>${dt(last.at)}</b></span>`:"",
+        last?`<span class="kv">Koordinat: <b>${last.lat.toFixed(5)}, ${last.lng.toFixed(5)}</b> (±${Math.round(last.accuracy||0)} m)</span>`:"",
+      ].filter(Boolean).join("");
+      $("#modal").classList.add("show");
+      const trail=(d.trail||[]).filter(t=>isFinite(t.lat)&&isFinite(t.lng));
+      $("#mNomap").hidden = trail.length>0;
+      $("#amap").style.display = trail.length? "" : "none";
+      if(!trail.length) return;
+      setTimeout(()=>{
+        if(!amap){ amap=L.map("amap",{zoomControl:true}); L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(amap); }
+        if(alayer){ amap.removeLayer(alayer); } alayer=L.layerGroup().addTo(amap);
+        const pts=trail.map(t=>[t.lat,t.lng]);
+        if(pts.length>1) L.polyline(pts,{color:d.color||"#3a6ff0",weight:4,opacity:.8}).addTo(alayer);
+        const lastP=pts[pts.length-1];
+        L.circleMarker(lastP,{radius:9,color:"#fff",weight:3,fillColor:d.color||"#3a6ff0",fillOpacity:1}).addTo(alayer)
+          .bindPopup("Lokasi terakhir");
+        if(pts.length>1) L.circleMarker(pts[0],{radius:6,color:"#fff",weight:2,fillColor:"#12a978",fillOpacity:1}).addTo(alayer).bindPopup("Titik awal");
+        amap.invalidateSize();
+        if(pts.length>1) amap.fitBounds(L.latLngBounds(pts).pad(0.25)); else amap.setView(lastP,16);
+      },60);
+    }).catch(()=>toast("Gagal memuat lokasi"));
+  }
+  $("#mClose").onclick=()=>$("#modal").classList.remove("show");
+  $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") $("#modal").classList.remove("show"); });
+
+  // ---- events ----
+  function loadEvents(){
+    const t=$("#evType").value;
+    fetch("/api/admin/events?limit=300"+(t?"&type="+t:"")).then(r=>r.json()).then(d=>{
+      const rows=d.events||[]; const tb=$("#eventsTbl tbody");
+      $("#eventsEmpty").hidden=rows.length>0; $("#eventsTbl").style.display=rows.length?"":"none";
+      tb.innerHTML=rows.map(e=>`<tr>
+        <td class="muted">${dt(e.at)}</td>
+        <td><span class="badge b-ev">${EV[e.type]||esc(e.type)}</span></td>
+        <td class="muted">${esc(e.email||"—")}</td>
+        <td class="muted">${e.req_id?`<a href="/t/${esc(e.req_id)}" target="_blank" rel="noopener">${esc(e.req_id)}</a>`:"—"}</td>
+        <td class="muted">${esc(e.ip||"—")}</td>
+        <td class="muted">${esc(e.detail||"")}</td></tr>`).join("");
+    });
+  }
+  $("#evType").addEventListener("change",loadEvents);
+
+  // ---- tabs ----
+  $$(".tab").forEach(t=>t.onclick=()=>{
+    $$(".tab").forEach(x=>x.classList.toggle("on",x===t));
+    const id=t.dataset.tab;
+    ["users","links","events"].forEach(k=>$("#tab-"+k).hidden=(k!==id));
+    if(id==="links") loadLinks(); else if(id==="events") loadEvents(); else loadUsers();
+  });
+
+  $("#logoutBtn").onclick=()=>$("#confirm").classList.add("show");
+  $("#cfNo").onclick=()=>$("#confirm").classList.remove("show");
+  $("#cfYes").onclick=()=>{ fetch("/api/logout",{method:"POST"}).then(()=>location.href="/"); };
+  $("#confirm").addEventListener("click",e=>{ if(e.target.id==="confirm") $("#confirm").classList.remove("show"); });
+
+  // initial
+  loadSummary(); loadSettings(); loadUsers();
+</script>
+</body>
+</html>

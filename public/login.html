@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Masuk — LokasiBareng</title>
+<meta name="description" content="LokasiBareng: buat link check-in, bagikan ke orang lain, lalu terima lokasi mereka dengan izin.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LokasiBareng">
+<meta property="og:title" content="LokasiBareng">
+<meta property="og:description" content="Buat link check-in, bagikan ke orang lain, lalu terima lokasi mereka.">
+<meta property="og:url" content="https://tracker.xianzing.my.id/">
+<meta property="og:image" content="https://tracker.xianzing.my.id/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LokasiBareng">
+<meta name="twitter:description" content="Buat link check-in, bagikan ke orang lain, lalu terima lokasi mereka.">
+<meta name="twitter:image" content="https://tracker.xianzing.my.id/og.png">
+<style>
+  :root{--bg:#0e121d;--card:#161d2e;--fg:#eef1f8;--muted:#97a2bd;--accent:#5a8bff;--line:#28314c;--danger:#ff5f78;--ok:#22c48d;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(900px 500px at 50% -10%,rgba(90,139,255,.18),transparent 60%),var(--bg);
+    color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex;align-items:center;justify-content:center;
+    padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:4px;max-width:380px;width:100%;
+    padding:30px 26px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .pin{width:46px;height:46px;border-radius:4px;background:var(--accent);display:grid;place-items:center;margin:0 auto 16px;color:#fff}
+  .icon{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  h1{font-size:20px;margin:0 0 4px;text-align:center}
+  p.sub{color:var(--muted);text-align:center;margin:0 0 22px;font-size:14px}
+  .gwrap{display:flex;justify-content:center;min-height:44px;margin-bottom:4px}
+  .err{color:var(--danger);text-align:center;font-size:13.5px;margin-top:14px;min-height:18px}
+  .note{color:var(--muted);text-align:center;font-size:12.5px;margin-top:16px;line-height:1.5}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:5px 11px;margin:0 auto 18px}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+  .pill.closed .dot{background:var(--danger)}
+  .fallback{text-align:center;margin-top:6px}
+  .fallback a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="pin"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-7-5.2-7-11a7 7 0 1 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+    <h1>LokasiBareng</h1>
+    <p class="sub">Masuk dengan akun Google untuk membuat & mengelola link lokasimu sendiri.</p>
+
+    <div style="display:flex;justify-content:center"><span class="pill" id="statePill" hidden><span class="dot"></span><span id="stateText"></span></span></div>
+
+    <div class="gwrap" id="gbtn"></div>
+    <div class="err" id="err"></div>
+
+    <div class="note" id="note">
+      Datamu milikmu: tiap orang hanya melihat link & lokasi miliknya sendiri.
+    </div>
+    <div class="fallback" id="fallback" hidden>
+      <span class="err" style="margin:0"></span>
+    </div>
+  </div>
+
+<script>
+  const err=document.getElementById("err"), note=document.getElementById("note");
+  const pill=document.getElementById("statePill"), stateText=document.getElementById("stateText");
+
+  function onGoogle(resp){
+    err.textContent=""; err.style.color="var(--danger)";
+    fetch("/auth/google",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:resp.credential})})
+      .then(r=>r.json().then(j=>({ok:r.ok,j})))
+      .then(({ok,j})=>{ if(ok){ location.href="/"; return; } throw j; })
+      .catch(j=>{ err.textContent=(j&&j.error)||"Login Google gagal. Coba lagi."; });
+  }
+
+  fetch("/api/config").then(r=>r.json()).then(cfg=>{
+    if(!cfg.google){ err.textContent="Google login belum dikonfigurasi di server."; return; }
+
+    // status pendaftaran
+    pill.hidden=false;
+    if(cfg.signupsOpen){ stateText.textContent="Pendaftaran terbuka untuk umum"; }
+    else { pill.classList.add("closed"); stateText.textContent="Pendaftaran ditutup — hanya user lama & admin"; }
+
+    const s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client"; s.async=true; s.defer=true;
+    s.onload=()=>{
+      try{
+        google.accounts.id.initialize({client_id:cfg.google, callback:onGoogle});
+        google.accounts.id.renderButton(document.getElementById("gbtn"),
+          {theme:"filled_blue", size:"large", shape:"rectangular", text:"continue_with", width:320});
+      }catch(e){ err.textContent="Gagal memuat tombol Google."; }
+    };
+    s.onerror=()=>{ err.textContent="Gagal memuat Google Sign-In (jaringan?)."; };
+    document.head.appendChild(s);
+  }).catch(()=>{ err.textContent="Gagal menghubungi server."; });
+</script>
+</body>
+</html>

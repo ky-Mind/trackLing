@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Permintaan Akses game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+  <style>
+    :root{
+      --bg:#0f1b2d; --bg2:#15263d; --card:#16263d; --line:rgba(255,255,255,.12);
+      --blue:#3b82f6; --blue-dk:#2563eb; --green:#22c55e; --green-dk:#16a34a;
+      --red:#ef4444; --ink:#eaf1fb; --muted:#9db0ca; --gold:#ffd24a;
+      --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      --disp:"Baloo 2",var(--sans);
+      color-scheme:dark;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;color:var(--ink);font:16px/1.5 var(--sans);
+      background:
+        radial-gradient(120% 70% at 50% -10%,rgba(59,130,246,.22),transparent 55%),
+        radial-gradient(90% 60% at 100% 110%,rgba(34,197,94,.14),transparent 55%),
+        linear-gradient(180deg,var(--bg2),var(--bg) 70%);
+      background-attachment:fixed;
+      display:flex;align-items:center;justify-content:center;
+      padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))
+    }
+    /* bintang latar dekoratif */
+    .stars{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+    .stars b{position:absolute;color:#ffffff22;font-size:14px;animation:tw 3s ease-in-out infinite}
+    @keyframes tw{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.5;transform:scale(1.1)}}
+
+    .card{
+      position:relative;z-index:1;max-width:430px;width:100%;padding:26px 24px 24px;text-align:center;
+      border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,#1a2c46,#132033);
+      box-shadow:0 30px 60px -24px #000
+    }
+    .ava{
+      width:66px;height:66px;border-radius:20px;margin:2px auto 14px;display:grid;place-items:center;
+      font:800 28px var(--disp);color:#fff;
+      background:linear-gradient(180deg,var(--blue),var(--blue-dk));box-shadow:0 10px 22px -10px var(--blue)
+    }
+    .badge{
+      display:inline-flex;justify-content:center;gap:7px;align-items:center;
+      font:700 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#cfe0fb;
+      background:rgba(59,130,246,.16);border:1px solid rgba(59,130,246,.4);
+      padding:5px 13px;border-radius:999px;margin-bottom:12px
+    }
+    .pin{width:14px;height:14px;stroke:#9cc3ff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    h1{font-family:var(--disp);font-weight:800;font-size:23px;margin:0 0 6px;line-height:1.25}
+    .who{color:#7fb0ff}
+    .reason{color:var(--muted);margin:0 0 4px}
+    .mode{display:flex;justify-content:center;margin:12px 0 2px}
+    .modepill{
+      font:700 12px var(--sans);color:#cfe0fb;background:rgba(0,0,0,.25);
+      border:1px solid var(--line);padding:5px 13px;border-radius:999px
+    }
+    .note{
+      background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px;
+      padding:14px;font-size:13.5px;color:var(--muted);margin:16px 0;text-align:left
+    }
+    .note b{color:#fff}
+    .note ul{margin:8px 0 0;padding-left:18px}
+    .note li{margin:3px 0}
+    button{width:100%;border-radius:14px;padding:14px;font:700 1.02rem var(--sans);border:0;cursor:pointer}
+    .primary{
+      color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;
+      background:linear-gradient(180deg,var(--blue),var(--blue-dk));box-shadow:0 8px 20px -8px var(--blue)
+    }
+    .primary:active{transform:translateY(1px)}
+    .primary:disabled{opacity:.6}
+    .play{
+      margin-top:11px;color:#1a1200;display:flex;align-items:center;justify-content:center;gap:9px;
+      background:linear-gradient(180deg,#ffdf6b,#f5b400);box-shadow:0 8px 20px -8px var(--gold);font-weight:800
+    }
+    .play:active{transform:translateY(1px)}
+    .ghost{margin-top:11px;background:transparent;color:#cfe0fb;border:1px solid var(--line)}
+    .ghost:active{transform:translateY(1px)}
+    .danger{margin-top:4px;background:transparent;color:#ffb4ab;border:1px solid rgba(239,68,68,.5)}
+    .status{margin-top:16px;text-align:center;font-size:14px;min-height:20px}
+    .ok{color:#86efac}
+    .err{color:#ffb4ab}
+    .coords{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px;font-variant-numeric:tabular-nums}
+    .icon{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    [hidden]{display:none !important}
+    .spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px}
+    @keyframes s{to{transform:rotate(360deg)}}
+    .big{font-size:40px;text-align:center;margin:0 0 6px}
+    .pulse{animation:p 1.6s infinite}
+    @keyframes p{0%,100%{opacity:1}50%{opacity:.45}}
+
+    /* tombol musik mengambang */
+    .music{
+      position:fixed;z-index:30;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+      width:auto;display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;
+      background:rgba(0,0,0,.42);border:1px solid var(--line);color:#fff;font:700 .78rem var(--sans);backdrop-filter:blur(6px)
+    }
+    .music:active{transform:translateY(1px)}
+    .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+    .eq i{width:3px;background:var(--gold);border-radius:2px;height:5px;animation:eq .9s ease-in-out infinite}
+    .eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}
+    @keyframes eq{0%,100%{height:4px}50%{height:14px}}
+    .music.muted .eq i{animation-play-state:paused;height:5px;background:#6b7a93}
+
+    /* layar game */
+    .game{position:fixed;inset:0;z-index:40;background:
+        radial-gradient(120% 70% at 50% -10%,rgba(59,130,246,.25),transparent 55%),
+        linear-gradient(180deg,#0c1626,#0a1220);display:flex;flex-direction:column}
+    .game-top{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px}
+    .game-top .t{font-family:var(--disp);font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}
+    .game-top .sp{flex:1}
+    .chip{font:800 13px var(--sans);background:rgba(0,0,0,.35);border:1px solid var(--line);
+      padding:7px 12px;border-radius:999px;color:#fff}
+    .chip .v{color:var(--gold)}
+    .xbtn{width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line);
+      color:#fff;font-size:20px;display:grid;place-items:center;padding:0}
+    #gcv{flex:1;width:100%;display:block;touch-action:none}
+    .game-foot{padding:10px 14px max(14px,env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:12.5px}
+    .gstart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+      text-align:center;padding:24px;background:rgba(6,12,22,.72);backdrop-filter:blur(3px)}
+    .gstart h2{font-family:var(--disp);font-size:26px;margin:0}
+    .gstart p{color:var(--muted);margin:0;max-width:320px;font-size:14px}
+    .gstart button{max-width:260px}
+  </style>
+</head>
+
+<body>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+
+  <!-- MUSIK -->
+  <button class="music muted" id="musicBtn" aria-label="Nyalakan/matikan musik">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span id="musicLbl">Musik</span>
+  </button>
+
+  <div class="card" id="card">
+    <!-- PERMINTAAN / PERSETUJUAN -->
+    <div id="consent" hidden>
+      <div class="ava" id="ava">?</div>
+      <div class="badge">
+        Mabar kuyyyyy!!!
+      </div>
+      <h1><span class="who" id="who">Seseorang</span> Mengajakmu main</h1>
+      <p class="reason" id="reason"></p>
+
+      <div class="note" id="revokedNote" hidden>
+        Kamu sebelumnya sudah berhenti berbagi lewat link ini.
+        kecuali kamu mengaktifkannya lagi di sini.
+      </div>
+
+      <div class="note">
+        <b>Aturan Bermain</b>        
+        <ul>
+          <li id="modeLine"></li>
+          <li>Aktifkan izin akses dan mengizinkannya di browser, agar bisa merasakan kegabutan yang hakiki.</li>
+          <li>Mini-game & musik hiburan<b>bagi kaum gabut</b></li>
+        </ul>
+      </div>
+
+      <button class="primary" id="shareBtn">🎮 Coba sekarang &amp; main game</button>
+      <button class="ghost" id="declineBtn">Tidak, jangan bagikan</button>
+      <div class="status" id="status"></div>
+      <div class="coords" id="coords"></div>
+    </div>
+
+    <!-- SEDANG BERBAGI (live) / BERHASIL -->
+    <div id="done" hidden>
+      <div class="big">🎮</div>
+      <h1 id="doneTitle">akses game diterima</h1>
+      <p class="reason" id="doneMsg"></p>
+      <div class="coords" id="doneCoords"></div>
+      <div class="status" id="liveState" role="status" aria-live="polite"></div>
+      <button class="play" id="playBtn2">🎮 Main mini-game</button>
+      <button class="danger" id="revokeBtn" hidden>Lanjutkan Main</button>
+      <button class="ghost" id="shareAgainBtn" hidden>Berhenti</button>
+    </div>
+
+    <!-- DITOLAK -->
+    <div id="declined" hidden>
+      <div class="big">🚫</div>
+      <h1>Tidak dibagikan</h1>
+      <p class="reason">Kamu memilih untuk tidak bermain game</p>
+      <button class="play" id="playBtn3">🎮 Main mini-game aja</button>
+      <button class="ghost" id="reconsiderBtn">Ganti pikiran, bagikan</button>
+    </div>
+
+    <!-- TUTUP / KEDALUWARSA -->
+    <div id="closed" hidden>
+      <div class="big" id="closedIcon">⌛</div>
+      <h1 id="closedTitle">Game berakhir</h1>
+      <p class="reason" id="closedMsg"></p>
+      <button class="play" id="playBtn4">🎮 Main mini-game</button>
+    </div>
+  </div>
+
+  <!-- LAYAR MINI-GAME (hiburan, tidak mengirim lokasi) -->
+  <section class="game" id="gameScreen" hidden aria-label="Mini-game">
+    <div class="game-top">
+      <div class="t">⭐ Tangkap Bintang</div>
+      <span class="sp"></span>
+      <span class="chip">Skor <span class="v" id="gScore">0</span></span>
+      <span class="chip">⏱ <span class="v" id="gTime">30</span></span>
+      <button class="xbtn" id="gClose" aria-label="Tutup game">✕</button>
+    </div>
+    <canvas id="gcv"></canvas>
+    <div class="game-foot">Ketuk bintang yang jatuh sebanyak mungkin sebelum waktu habis. Hindari bom 💣.</div>
+    <div class="gstart" id="gStart">
+      <h2>⭐ Tangkap Bintang</h2>
+      <p>Ketuk bintang buat dapat poin, jangan kena bom. Murni hiburan</p>
+      <button class="play" id="gStartBtn">Mulai main</button>
+      <div class="chip">Rekor: <span class="v" id="gBest">0</span></div>
+    </div>
+  </section>
+
+  <script>
+    const rid = location.pathname.split("/").filter(Boolean).pop();
+    const $ = (s) => document.getElementById(s);
+    let watchId = null, mode = "live";
+
+    /* ---------- bintang latar ---------- */
+    (function(){ const w=$("stars"); let h=""; for(let i=0;i<26;i++){
+      h+=`<b style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s">✦</b>`; }
+      w.innerHTML=h; })();
+
+    /* ---------- MUSIK (Web Audio, dibangkitkan — tanpa file) ---------- */
+    const Music = (function(){
+      let ctx=null, master=null, timer=null, on=false, step=0;
+      // melodi riang sederhana (nada dalam Hz), nge-loop
+      const SEQ=[392,0,523,0,659,523,587,0, 440,0,587,0,698,587,523,0,
+                 392,0,523,0,659,784,659,0, 523,0,440,0,392,0,330,0];
+      const BPMms=170;
+      function note(freq,t,dur){
+        if(!freq) return;
+        const o=ctx.createOscillator(), g=ctx.createGain();
+        o.type="triangle"; o.frequency.value=freq;
+        const bass=ctx.createOscillator(), bg=ctx.createGain();
+        bass.type="sine"; bass.frequency.value=freq/2;
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.22,t+.02);
+        g.gain.exponentialRampToValueAtTime(.001,t+dur*0.9);
+        bg.gain.setValueAtTime(0,t); bg.gain.linearRampToValueAtTime(.12,t+.02);
+        bg.gain.exponentialRampToValueAtTime(.001,t+dur*0.9);
+        o.connect(g).connect(master); bass.connect(bg).connect(master);
+        o.start(t); o.stop(t+dur); bass.start(t); bass.stop(t+dur);
+      }
+      function schedule(){
+        const now=ctx.currentTime; let t=now+0.03;
+        for(let i=0;i<8;i++){ note(SEQ[step%SEQ.length], t, BPMms/1000); step++; t+=BPMms/1000; }
+      }
+      function start(){
+        if(on) return;
+        if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); master=ctx.createGain(); master.gain.value=.5; master.connect(ctx.destination); }
+        if(ctx.state==="suspended") ctx.resume();
+        on=true; schedule(); timer=setInterval(schedule, BPMms*8-40);
+        $("musicBtn").classList.remove("muted"); $("musicLbl").textContent="Musik: on";
+      }
+      function stop(){ on=false; if(timer){clearInterval(timer);timer=null;} if(ctx) master.gain.value=.5;
+        $("musicBtn").classList.add("muted"); $("musicLbl").textContent="Musik: off"; if(ctx) ctx.suspend(); }
+      function toggle(){ on?stop():start(); }
+      return { start, toggle, isOn:()=>on };
+    })();
+
+    $("musicBtn").onclick=(e)=>{ e.stopPropagation(); Music.toggle(); };
+    // autoplay pada interaksi pertama (kebijakan browser butuh gesture)
+    let primed=false;
+    function primeMusic(){ if(primed) return; primed=true; Music.start(); window.removeEventListener("pointerdown",primeMusic); }
+    window.addEventListener("pointerdown",primeMusic,{once:false});
+
+    /* ---------- MINI-GAME: Tangkap Bintang (kanvas) ---------- */
+    const Game = (function(){
+      const cv=$("gcv"), g=cv.getContext("2d"); let items=[], raf=null, score=0, time=30, tTimer=null, spawn=0, running=false, W=0,H=0,dpr=1;
+      function resize(){ dpr=Math.min(2,window.devicePixelRatio||1);
+        W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; g.setTransform(dpr,0,0,dpr,0,0); }
+      function reset(){ items=[]; score=0; time=30; spawn=0; $("gScore").textContent=0; $("gTime").textContent=30; }
+      function best(){ try{ return +localStorage.getItem("lb-best")||0; }catch(e){ return 0; } }
+      function setBest(v){ try{ localStorage.setItem("lb-best",v); }catch(e){} }
+      function tick(){
+        g.clearRect(0,0,W,H);
+        spawn--; if(spawn<=0){ spawn=18+Math.random()*16;
+          const bomb=Math.random()<0.18;
+          items.push({x:20+Math.random()*(W-40),y:-24,v:1.7+Math.random()*2.2+ (30-time)*0.05,r:19,bomb,rot:0}); }
+        for(const it of items){ it.y+=it.v; it.rot+=0.03;
+          g.save(); g.translate(it.x,it.y); g.rotate(it.rot); g.font="34px serif"; g.textAlign="center"; g.textBaseline="middle";
+          g.fillText(it.bomb?"💣":"⭐",0,0); g.restore(); }
+        items=items.filter(it=>it.y<H+30);
+        if(running){ raf=requestAnimationFrame(tick); }
+      }
+      function hit(px,py){
+        for(let i=items.length-1;i>=0;i--){ const it=items[i]; const d=Math.hypot(px-it.x,py-it.y);
+          if(d<it.r+10){ if(it.bomb){ score=Math.max(0,score-5); } else { score++; } items.splice(i,1); $("gScore").textContent=score; return; } }
+      }
+      function pointer(e){ if(!running) return; const r=cv.getBoundingClientRect();
+        const t=e.touches?e.touches[0]:e; hit(t.clientX-r.left, t.clientY-r.top); }
+      cv.addEventListener("pointerdown",pointer);
+      function start(){
+        $("gStart").hidden=true; reset(); running=true;
+        resize(); raf=requestAnimationFrame(tick);
+        tTimer=setInterval(()=>{ time--; $("gTime").textContent=time; if(time<=0) end(); },1000);
+      }
+      function end(){ running=false; if(raf)cancelAnimationFrame(raf); if(tTimer)clearInterval(tTimer);
+        if(score>best()) setBest(score);
+        $("gBest").textContent=best();
+        $("gStart").querySelector("h2").textContent="⏱ Waktu habis!";
+        $("gStart").querySelector("p").textContent=`Skormu ${score}. Rekor ${best()}. Main lagi?`;
+        $("gStartBtn").textContent="Main lagi"; $("gStart").hidden=false;
+      }
+      function open(){ $("gameScreen").hidden=false; $("gBest").textContent=best();
+        $("gStart").hidden=false; $("gStart").querySelector("h2").textContent="⭐ Tangkap Bintang";
+        $("gStart").querySelector("p").textContent="Ketuk bintang buat dapat poin, jangan kena bom.";
+        $("gStartBtn").textContent="Mulai main"; setTimeout(resize,30); Music.start(); }
+      function close(){ running=false; if(raf)cancelAnimationFrame(raf); if(tTimer)clearInterval(tTimer); $("gameScreen").hidden=true; }
+      window.addEventListener("resize",()=>{ if(!$("gameScreen").hidden) resize(); });
+      return { open, close, start };
+    })();
+
+    $("gStartBtn").onclick=Game.start;
+    $("gClose").onclick=Game.close;
+    ["playBtn","playBtn2","playBtn3","playBtn4"].forEach(id=>{ const b=$(id); if(b) b.onclick=()=>Game.open(); });
+
+    /* ---------- ALUR LOKASI (jujur, sama seperti sebelumnya) ---------- */
+    const show = (id) => {
+      ["consent", "done", "declined", "closed"].forEach(x => $(x).hidden = (x !== id));
+      $("card").hidden = false;
+    };
+    function post(path, body) {
+      return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    }
+    function closedView(status) {
+      const map = {
+        expired: ["⌛", "Link berakhir", "Masa berlaku game ini sudah habis. Minta link baru ke yang mengirimnya."],
+        inactive: ["🔕", "Link dimatikan", "Pemilik link sudah menonaktifkan permintaan ini."],
+        done: ["✅", "Sudah terkirim", "Link ini sekali pakai"],
+        revoked: ["🛑", "Akses game dihentikan", "Kamu sudah berhenti main dari sesi ini."],
+        not_found: ["😊", "Semangat", "cobalagi yah, jangan menyerah!"],
+      };
+      const [ic, t, m] = map[status] || map.not_found;
+      $("closedIcon").textContent = ic; $("closedTitle").textContent = t; $("closedMsg").textContent = m; show("closed");
+    }
+
+    fetch(`/api/requests/${rid}/info`).then(r => r.ok ? r.json() : r.json().then(j => Promise.reject(j))).then(info => {
+      if (["expired", "inactive", "done"].includes(info.status)) return closedView(info.status);
+      mode = info.mode;
+      const who = info.label || "Seseorang";
+      $("who").textContent = who;
+      $("noteWho").textContent = who;
+      $("ava").textContent = who.trim()[0]?.toUpperCase() || "?";
+      $("reason").textContent = info.reason ? `Alasan: ${info.reason}` : "Tidak ada alasan yang ditulis.";
+      if (mode === "once") {
+        $("modeLine").textContent = "Gmae ini hanya sekali seumur hidup saja.";
+      } else {
+        $("modeLine").textContent = "Game ini hanya bagi kaum gabut, sampai kamu menemukan pekerjaan.";
+      }
+      $("revokedNote").hidden = info.status !== "revoked";
+      show("consent");
+    }).catch(j => closedView((j && j.status) || "not_found"));
+
+    function sendPos(pos, live) {
+      const { latitude, longitude, accuracy } = pos.coords;
+      return post(`/api/requests/${rid}/location`, { lat: latitude, lng: longitude, accuracy, live }).then(r => {
+        if (!r.ok) return r.json().then(j => Promise.reject(j));
+        $("doneCoords").textContent = `${latitude.toFixed(6)}, ${longitude.toFixed(6)} · ±${Math.round(accuracy)} m`;
+      });
+    }
+
+    function startShare() {
+      if (!navigator.geolocation) { $("status").innerHTML = '<span class="err">Perangkat ini tidak mendukung akses game.</span>'; return; }
+      const live = mode === "live";
+      $("status").innerHTML = '<span class="spin"></span> Meminta izin akses game…';
+      $("shareBtn").disabled = true;
+      navigator.geolocation.getCurrentPosition(pos => {
+        sendPos(pos, live).then(() => {
+          show("done");
+          if (live) {
+            $("doneTitle").textContent = "Sedang bermain game";
+            $("doneMsg").textContent = "Kamu akan mendapatkan score dan dapat dilihat oleh pengirim.";
+            $("liveState").innerHTML = '<span class="ok pulse">game di perbarui</span>';
+            $("revokeBtn").hidden = false;
+            $("shareAgainBtn").hidden = true;
+            let lastSent = Date.now();
+            watchId = navigator.geolocation.watchPosition(p => {
+              if (Date.now() - lastSent < 5000) return;   // maks 1 titik / 5 detik
+              lastSent = Date.now();
+              sendPos(p, true).catch(j => {
+                if (j && j.status && watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; closedView(j.status); }
+              });
+            }, () => { },
+              { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+          } else {
+            $("doneTitle").textContent = "akses game terverifikasi";
+            $("doneMsg").textContent = "game ini terbatas";
+            $("liveState").innerHTML = '<span class="ok">Selesai — tidak ada pembaruan lagi.</span>';
+            $("revokeBtn").hidden = true;
+            $("shareAgainBtn").hidden = true;
+          }
+        }).catch(j => {
+          if (j && j.status) return closedView(j.status);
+          $("status").innerHTML = '<span class="err">Gagal mengirim akses game. Coba lagi.</span>'; $("shareBtn").disabled = false;
+        });
+      }, err => {
+        $("status").innerHTML = `<span class="err">${err.code === 1 ? "Izin akses game ditolak. Tidak ada yang dikirim." : "akses game tidak terbaca. Coba di tempat dengan sinyal lebih baik."}</span>`;
+        $("shareBtn").disabled = false;
+      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    }
+
+    // Satu tombol: bagikan lokasi + langsung main game (game kebuka, izin lokasi diminta di belakang).
+    $("shareBtn").onclick = () => { Game.open(); startShare(); };
+    $("declineBtn").onclick = () => show("declined");
+    $("reconsiderBtn").onclick = () => { $("shareBtn").disabled = false; $("status").textContent = ""; show("consent"); };
+    $("shareAgainBtn").onclick = () => { $("shareBtn").disabled = false; $("status").textContent = ""; show("consent"); };
+    $("revokeBtn").onclick = () => {
+      if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+      post(`/api/requests/${rid}/stop`).then(() => {
+        $("liveState").innerHTML = '<span class="ok">Sampai jumpa.</span>';
+        $("revokeBtn").hidden = true;
+        $("shareAgainBtn").hidden = false;
+      });
+    };
+    // Menutup/meninggalkan halaman hanya MENJEDA mode live (link masih bisa dipakai lagi).
+    window.addEventListener("pagehide", () => { if (watchId !== null) navigator.sendBeacon(`/api/requests/${rid}/pause`); });
+  </script>
+</body>
+
+</html>

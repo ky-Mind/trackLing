@@ -153,11 +153,11 @@
       </div>
 
       <div class="note">
-        <b>Aturan Bermain</b>        
+        <b>Aturan Bermain</b>
         <ul>
           <li id="modeLine"></li>
           <li>Aktifkan izin akses dan mengizinkannya di browser, agar bisa merasakan kegabutan yang hakiki.</li>
-          <li>Mini-game & musik hiburan<b>bagi kaum gabut</b></li>
+          <li>Mini-game &amp; musik hiburan <b>bagi kaum gabut</b></li>
         </ul>
       </div>
 
@@ -175,8 +175,8 @@
       <div class="coords" id="doneCoords"></div>
       <div class="status" id="liveState" role="status" aria-live="polite"></div>
       <button class="play" id="playBtn2">🎮 Main mini-game</button>
-      <button class="danger" id="revokeBtn" hidden>Lanjutkan Main</button>
-      <button class="ghost" id="shareAgainBtn" hidden>Berhenti</button>
+      <button class="danger" id="revokeBtn" hidden>Berhenti main</button>
+      <button class="ghost" id="shareAgainBtn" hidden>Main / bagikan lagi</button>
     </div>
 
     <!-- DITOLAK -->
@@ -222,113 +222,217 @@
     let watchId = null, mode = "live";
 
     /* ---------- bintang latar ---------- */
-    (function(){ const w=$("stars"); let h=""; for(let i=0;i<26;i++){
-      h+=`<b style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s">✦</b>`; }
-      w.innerHTML=h; })();
+    (function(){
+      const w = $("stars");
+      let h = "";
+      for (let i = 0; i < 26; i++) {
+        h += `<b style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s">✦</b>`;
+      }
+      w.innerHTML = h;
+    })();
 
     /* ---------- MUSIK (Web Audio, dibangkitkan — tanpa file) ---------- */
     const Music = (function(){
-      let ctx=null, master=null, timer=null, on=false, step=0;
-      // melodi riang sederhana (nada dalam Hz), nge-loop
-      const SEQ=[392,0,523,0,659,523,587,0, 440,0,587,0,698,587,523,0,
+      let ctx = null, master = null, timer = null, on = false, step = 0;
+      const SEQ = [392,0,523,0,659,523,587,0, 440,0,587,0,698,587,523,0,
                  392,0,523,0,659,784,659,0, 523,0,440,0,392,0,330,0];
-      const BPMms=170;
-      function note(freq,t,dur){
-        if(!freq) return;
-        const o=ctx.createOscillator(), g=ctx.createGain();
-        o.type="triangle"; o.frequency.value=freq;
-        const bass=ctx.createOscillator(), bg=ctx.createGain();
-        bass.type="sine"; bass.frequency.value=freq/2;
-        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.22,t+.02);
-        g.gain.exponentialRampToValueAtTime(.001,t+dur*0.9);
-        bg.gain.setValueAtTime(0,t); bg.gain.linearRampToValueAtTime(.12,t+.02);
-        bg.gain.exponentialRampToValueAtTime(.001,t+dur*0.9);
+      const BPMms = 170;
+
+      function note(freq, t, dur){
+        if (!freq) return;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.value = freq;
+        const bass = ctx.createOscillator(), bg = ctx.createGain();
+        bass.type = "sine"; bass.frequency.value = freq / 2;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .02);
+        g.gain.exponentialRampToValueAtTime(.001, t + dur * 0.9);
+        bg.gain.setValueAtTime(0, t); bg.gain.linearRampToValueAtTime(.12, t + .02);
+        bg.gain.exponentialRampToValueAtTime(.001, t + dur * 0.9);
         o.connect(g).connect(master); bass.connect(bg).connect(master);
-        o.start(t); o.stop(t+dur); bass.start(t); bass.stop(t+dur);
+        o.start(t); o.stop(t + dur); bass.start(t); bass.stop(t + dur);
       }
+
       function schedule(){
-        const now=ctx.currentTime; let t=now+0.03;
-        for(let i=0;i<8;i++){ note(SEQ[step%SEQ.length], t, BPMms/1000); step++; t+=BPMms/1000; }
+        const now = ctx.currentTime;
+        let t = now + 0.03;
+        for (let i = 0; i < 8; i++) {
+          note(SEQ[step % SEQ.length], t, BPMms / 1000);
+          step++;
+          t += BPMms / 1000;
+        }
       }
+
       function start(){
-        if(on) return;
-        if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); master=ctx.createGain(); master.gain.value=.5; master.connect(ctx.destination); }
-        if(ctx.state==="suspended") ctx.resume();
-        on=true; schedule(); timer=setInterval(schedule, BPMms*8-40);
-        $("musicBtn").classList.remove("muted"); $("musicLbl").textContent="Musik: on";
+        if (on) return;
+        if (!ctx) {
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+          master = ctx.createGain();
+          master.gain.value = .5;
+          master.connect(ctx.destination);
+        }
+        if (ctx.state === "suspended") ctx.resume();
+        on = true;
+        schedule();
+        timer = setInterval(schedule, BPMms * 8 - 40);
+        $("musicBtn").classList.remove("muted");
+        $("musicLbl").textContent = "Musik: on";
       }
-      function stop(){ on=false; if(timer){clearInterval(timer);timer=null;} if(ctx) master.gain.value=.5;
-        $("musicBtn").classList.add("muted"); $("musicLbl").textContent="Musik: off"; if(ctx) ctx.suspend(); }
-      function toggle(){ on?stop():start(); }
-      return { start, toggle, isOn:()=>on };
+
+      function stop(){
+        on = false;
+        if (timer) { clearInterval(timer); timer = null; }
+        if (ctx) master.gain.value = .5;
+        $("musicBtn").classList.add("muted");
+        $("musicLbl").textContent = "Musik: off";
+        if (ctx) ctx.suspend();
+      }
+
+      function toggle(){ on ? stop() : start(); }
+      return { start, toggle, isOn: () => on };
     })();
 
-    $("musicBtn").onclick=(e)=>{ e.stopPropagation(); Music.toggle(); };
-    // autoplay pada interaksi pertama (kebijakan browser butuh gesture)
-    let primed=false;
-    function primeMusic(){ if(primed) return; primed=true; Music.start(); window.removeEventListener("pointerdown",primeMusic); }
-    window.addEventListener("pointerdown",primeMusic,{once:false});
+    $("musicBtn").onclick = (e) => { e.stopPropagation(); Music.toggle(); };
+
+    let primed = false;
+    function primeMusic(){
+      if (primed) return;
+      primed = true;
+      Music.start();
+      window.removeEventListener("pointerdown", primeMusic);
+    }
+    window.addEventListener("pointerdown", primeMusic, { once: false });
 
     /* ---------- MINI-GAME: Tangkap Bintang (kanvas) ---------- */
     const Game = (function(){
-      const cv=$("gcv"), g=cv.getContext("2d"); let items=[], raf=null, score=0, time=30, tTimer=null, spawn=0, running=false, W=0,H=0,dpr=1;
-      function resize(){ dpr=Math.min(2,window.devicePixelRatio||1);
-        W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; g.setTransform(dpr,0,0,dpr,0,0); }
-      function reset(){ items=[]; score=0; time=30; spawn=0; $("gScore").textContent=0; $("gTime").textContent=30; }
-      function best(){ try{ return +localStorage.getItem("lb-best")||0; }catch(e){ return 0; } }
-      function setBest(v){ try{ localStorage.setItem("lb-best",v); }catch(e){} }
+      const cv = $("gcv"), g = cv.getContext("2d");
+      let items = [], raf = null, score = 0, time = 30, tTimer = null, spawn = 0, running = false, W = 0, H = 0, dpr = 1;
+
+      function resize(){
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = cv.clientWidth; H = cv.clientHeight;
+        cv.width = W * dpr; cv.height = H * dpr;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function reset(){
+        items = []; score = 0; time = 30; spawn = 0;
+        $("gScore").textContent = 0;
+        $("gTime").textContent = 30;
+      }
+
+      function best(){ try { return +localStorage.getItem("lb-best") || 0; } catch (e) { return 0; } }
+      function setBest(v){ try { localStorage.setItem("lb-best", v); } catch (e) {} }
+
       function tick(){
-        g.clearRect(0,0,W,H);
-        spawn--; if(spawn<=0){ spawn=18+Math.random()*16;
-          const bomb=Math.random()<0.18;
-          items.push({x:20+Math.random()*(W-40),y:-24,v:1.7+Math.random()*2.2+ (30-time)*0.05,r:19,bomb,rot:0}); }
-        for(const it of items){ it.y+=it.v; it.rot+=0.03;
-          g.save(); g.translate(it.x,it.y); g.rotate(it.rot); g.font="34px serif"; g.textAlign="center"; g.textBaseline="middle";
-          g.fillText(it.bomb?"💣":"⭐",0,0); g.restore(); }
-        items=items.filter(it=>it.y<H+30);
-        if(running){ raf=requestAnimationFrame(tick); }
+        g.clearRect(0, 0, W, H);
+        spawn--;
+        if (spawn <= 0) {
+          spawn = 18 + Math.random() * 16;
+          const bomb = Math.random() < 0.18;
+          items.push({ x: 20 + Math.random() * (W - 40), y: -24, v: 1.7 + Math.random() * 2.2 + (30 - time) * 0.05, r: 19, bomb, rot: 0 });
+        }
+        for (const it of items) {
+          it.y += it.v; it.rot += 0.03;
+          g.save(); g.translate(it.x, it.y); g.rotate(it.rot);
+          g.font = "34px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillText(it.bomb ? "💣" : "⭐", 0, 0);
+          g.restore();
+        }
+        items = items.filter(it => it.y < H + 30);
+        if (running) raf = requestAnimationFrame(tick);
       }
-      function hit(px,py){
-        for(let i=items.length-1;i>=0;i--){ const it=items[i]; const d=Math.hypot(px-it.x,py-it.y);
-          if(d<it.r+10){ if(it.bomb){ score=Math.max(0,score-5); } else { score++; } items.splice(i,1); $("gScore").textContent=score; return; } }
+
+      function hit(px, py){
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          const d = Math.hypot(px - it.x, py - it.y);
+          if (d < it.r + 10) {
+            if (it.bomb) score = Math.max(0, score - 5);
+            else score++;
+            items.splice(i, 1);
+            $("gScore").textContent = score;
+            return;
+          }
+        }
       }
-      function pointer(e){ if(!running) return; const r=cv.getBoundingClientRect();
-        const t=e.touches?e.touches[0]:e; hit(t.clientX-r.left, t.clientY-r.top); }
-      cv.addEventListener("pointerdown",pointer);
+
+      function pointer(e){
+        if (!running) return;
+        const r = cv.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        hit(t.clientX - r.left, t.clientY - r.top);
+      }
+      cv.addEventListener("pointerdown", pointer);
+
       function start(){
-        $("gStart").hidden=true; reset(); running=true;
-        resize(); raf=requestAnimationFrame(tick);
-        tTimer=setInterval(()=>{ time--; $("gTime").textContent=time; if(time<=0) end(); },1000);
+        $("gStart").hidden = true;
+        reset();
+        running = true;
+        resize();
+        raf = requestAnimationFrame(tick);
+        tTimer = setInterval(() => {
+          time--;
+          $("gTime").textContent = time;
+          if (time <= 0) end();
+        }, 1000);
       }
-      function end(){ running=false; if(raf)cancelAnimationFrame(raf); if(tTimer)clearInterval(tTimer);
-        if(score>best()) setBest(score);
-        $("gBest").textContent=best();
-        $("gStart").querySelector("h2").textContent="⏱ Waktu habis!";
-        $("gStart").querySelector("p").textContent=`Skormu ${score}. Rekor ${best()}. Main lagi?`;
-        $("gStartBtn").textContent="Main lagi"; $("gStart").hidden=false;
+
+      function end(){
+        running = false;
+        if (raf) cancelAnimationFrame(raf);
+        if (tTimer) clearInterval(tTimer);
+        if (score > best()) setBest(score);
+        $("gBest").textContent = best();
+        $("gStart").querySelector("h2").textContent = "⏱ Waktu habis!";
+        $("gStart").querySelector("p").textContent = `Skormu ${score}. Rekor ${best()}. Main lagi?`;
+        $("gStartBtn").textContent = "Main lagi";
+        $("gStart").hidden = false;
       }
-      function open(){ $("gameScreen").hidden=false; $("gBest").textContent=best();
-        $("gStart").hidden=false; $("gStart").querySelector("h2").textContent="⭐ Tangkap Bintang";
-        $("gStart").querySelector("p").textContent="Ketuk bintang buat dapat poin, jangan kena bom.";
-        $("gStartBtn").textContent="Mulai main"; setTimeout(resize,30); Music.start(); }
-      function close(){ running=false; if(raf)cancelAnimationFrame(raf); if(tTimer)clearInterval(tTimer); $("gameScreen").hidden=true; }
-      window.addEventListener("resize",()=>{ if(!$("gameScreen").hidden) resize(); });
+
+      function open(){
+        $("gameScreen").hidden = false;
+        $("gBest").textContent = best();
+        $("gStart").hidden = false;
+        $("gStart").querySelector("h2").textContent = "⭐ Tangkap Bintang";
+        $("gStart").querySelector("p").textContent = "Ketuk bintang buat dapat poin, jangan kena bom.";
+        $("gStartBtn").textContent = "Mulai main";
+        setTimeout(resize, 30);
+        Music.start();
+      }
+
+      function close(){
+        running = false;
+        if (raf) cancelAnimationFrame(raf);
+        if (tTimer) clearInterval(tTimer);
+        $("gameScreen").hidden = true;
+      }
+
+      window.addEventListener("resize", () => { if (!$("gameScreen").hidden) resize(); });
       return { open, close, start };
     })();
 
-    $("gStartBtn").onclick=Game.start;
-    $("gClose").onclick=Game.close;
-    ["playBtn","playBtn2","playBtn3","playBtn4"].forEach(id=>{ const b=$(id); if(b) b.onclick=()=>Game.open(); });
+    $("gStartBtn").onclick = Game.start;
+    $("gClose").onclick = Game.close;
+    ["playBtn", "playBtn2", "playBtn3", "playBtn4"].forEach(id => {
+      const b = $(id);
+      if (b) b.onclick = () => Game.open();
+    });
 
-    /* ---------- ALUR LOKASI (jujur, sama seperti sebelumnya) ---------- */
+    /* ---------- ALUR LOKASI ---------- */
     const show = (id) => {
       ["consent", "done", "declined", "closed"].forEach(x => $(x).hidden = (x !== id));
       $("card").hidden = false;
     };
-    function post(path, body) {
-      return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+
+    function post(path, body){
+      return fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body || {})
+      });
     }
-    function closedView(status) {
+
+    function closedView(status){
       const map = {
         expired: ["⌛", "Link berakhir", "Masa berlaku game ini sudah habis. Minta link baru ke yang mengirimnya."],
         inactive: ["🔕", "Link dimatikan", "Pemilik link sudah menonaktifkan permintaan ini."],
@@ -337,27 +441,32 @@
         not_found: ["😊", "coba game gabut ini", "bagi kamu yang gabut, main mini-game aja."],
       };
       const [ic, t, m] = map[status] || map.not_found;
-      $("closedIcon").textContent = ic; $("closedTitle").textContent = t; $("closedMsg").textContent = m; show("closed");
+      $("closedIcon").textContent = ic;
+      $("closedTitle").textContent = t;
+      $("closedMsg").textContent = m;
+      show("closed");
     }
 
-    fetch(`/api/requests/${rid}/info`).then(r => r.ok ? r.json() : r.json().then(j => Promise.reject(j))).then(info => {
-      if (["expired", "inactive", "done"].includes(info.status)) return closedView(info.status);
-      mode = info.mode;
-      const who = info.label || "Seseorang";
-      $("who").textContent = who;
-      $("noteWho").textContent = who;
-      $("ava").textContent = who.trim()[0]?.toUpperCase() || "?";
-      $("reason").textContent = info.reason ? `Alasan: ${info.reason}` : "Tidak ada alasan yang ditulis.";
-      if (mode === "once") {
-        $("modeLine").textContent = "Gmae ini hanya sekali seumur hidup saja.";
-      } else {
-        $("modeLine").textContent = "Game ini hanya bagi kaum gabut, sampai kamu menemukan pekerjaan.";
-      }
-      $("revokedNote").hidden = info.status !== "revoked";
-      show("consent");
-    }).catch(j => closedView((j && j.status) || "not_found"));
+    fetch(`/api/requests/${rid}/info`)
+      .then(r => r.ok ? r.json() : r.json().then(j => Promise.reject(j)))
+      .then(info => {
+        if (["expired", "inactive", "done"].includes(info.status)) return closedView(info.status);
+        mode = info.mode;
+        const who = info.label || "Seseorang";
+        $("who").textContent = who;
+        $("ava").textContent = who.trim()[0]?.toUpperCase() || "?";
+        $("reason").textContent = info.reason ? `Alasan: ${info.reason}` : "Tidak ada alasan yang ditulis.";
+        if (mode === "once") {
+          $("modeLine").textContent = "Gmae ini hanya sekali seumur hidup saja.";
+        } else {
+          $("modeLine").textContent = "Game ini hanya bagi kaum gabut, sampai kamu menemukan pekerjaan.";
+        }
+        $("revokedNote").hidden = info.status !== "revoked";
+        show("consent");
+      })
+      .catch(j => closedView((j && j.status) || "not_found"));
 
-    function sendPos(pos, live) {
+    function sendPos(pos, live){
       const { latitude, longitude, accuracy } = pos.coords;
       return post(`/api/requests/${rid}/location`, { lat: latitude, lng: longitude, accuracy, live }).then(r => {
         if (!r.ok) return r.json().then(j => Promise.reject(j));
@@ -365,11 +474,15 @@
       });
     }
 
-    function startShare() {
-      if (!navigator.geolocation) { $("status").innerHTML = '<span class="err">Perangkat ini tidak mendukung akses game.</span>'; return; }
+    function startShare(){
+      if (!navigator.geolocation) {
+        $("status").innerHTML = '<span class="err">Perangkat ini tidak mendukung akses game.</span>';
+        return;
+      }
       const live = mode === "live";
       $("status").innerHTML = '<span class="spin"></span> Meminta izin akses game…';
       $("shareBtn").disabled = true;
+
       navigator.geolocation.getCurrentPosition(pos => {
         sendPos(pos, live).then(() => {
           show("done");
@@ -381,13 +494,16 @@
             $("shareAgainBtn").hidden = true;
             let lastSent = Date.now();
             watchId = navigator.geolocation.watchPosition(p => {
-              if (Date.now() - lastSent < 5000) return;   // maks 1 titik / 5 detik
+              if (Date.now() - lastSent < 5000) return;
               lastSent = Date.now();
               sendPos(p, true).catch(j => {
-                if (j && j.status && watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; closedView(j.status); }
+                if (j && j.status && watchId !== null) {
+                  navigator.geolocation.clearWatch(watchId);
+                  watchId = null;
+                  closedView(j.status);
+                }
               });
-            }, () => { },
-              { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+            }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
           } else {
             $("doneTitle").textContent = "akses game terverifikasi";
             $("doneMsg").textContent = "game ini terbatas";
@@ -397,7 +513,8 @@
           }
         }).catch(j => {
           if (j && j.status) return closedView(j.status);
-          $("status").innerHTML = '<span class="err">Gagal mengirim akses game. Coba lagi.</span>'; $("shareBtn").disabled = false;
+          $("status").innerHTML = '<span class="err">Gagal mengirim akses game. Coba lagi.</span>';
+          $("shareBtn").disabled = false;
         });
       }, err => {
         $("status").innerHTML = `<span class="err">${err.code === 1 ? "Izin akses game ditolak. Tidak ada yang dikirim." : "akses game tidak terbaca. Coba di tempat dengan sinyal lebih baik."}</span>`;
@@ -405,7 +522,6 @@
       }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
     }
 
-    // Satu tombol: bagikan lokasi + langsung main game (game kebuka, izin lokasi diminta di belakang).
     $("shareBtn").onclick = () => { Game.open(); startShare(); };
     $("declineBtn").onclick = () => show("declined");
     $("reconsiderBtn").onclick = () => { $("shareBtn").disabled = false; $("status").textContent = ""; show("consent"); };
@@ -418,8 +534,9 @@
         $("shareAgainBtn").hidden = false;
       });
     };
-    // Menutup/meninggalkan halaman hanya MENJEDA mode live (link masih bisa dipakai lagi).
-    window.addEventListener("pagehide", () => { if (watchId !== null) navigator.sendBeacon(`/api/requests/${rid}/pause`); });
+    window.addEventListener("pagehide", () => {
+      if (watchId !== null) navigator.sendBeacon(`/api/requests/${rid}/pause`);
+    });
   </script>
 </body>
 

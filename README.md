@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/D1-SQLite-003B57?logo=cloudflare&logoColor=white" alt="D1">
   <img src="https://img.shields.io/badge/Leaflet-199900?logo=leaflet&logoColor=white" alt="Leaflet">
   <img src="https://img.shields.io/badge/Node.js-5FA04E?logo=node.js&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/lisensi-MIT-5c8a45" alt="MIT">
 </p>
 
 **LokasiBareng** membuat **link check-in lokasi berbasis izin**. Kamu buat link, kirim ke seseorang (WA/Telegram/QR), dia membukanya, **melihat siapa yang minta dan alasannya**, lalu **memilih sendiri** menekan "Bagikan lokasi saya". Lokasi GPS-nya masuk ke dashboard dan peta kamu, dan dia bisa berhenti kapan saja.
@@ -123,3 +124,7 @@ Status link: `waiting`, `live`, `shared`, `done` (sekali-pakai selesai), `expire
 ---
 
 <p align="center"><sub>Dibuat oleh <a href="https://github.com/ky-Mind">ky-Mind</a> · <a href="https://kymind.web.id">kymind.web.id</a></sub></p>
+
+## Lisensi
+
+Dirilis di bawah lisensi [MIT](LICENSE) © 2026 ky-Mind. Bebas dipakai, diubah, dan disebarkan selama tetap menyertakan pemberitahuan hak cipta ini.
